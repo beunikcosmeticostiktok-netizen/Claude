@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baião — Rebanhão · leitura em desenho animado</title>
+<meta name="claude:search" content="Desenho animado interativo em doze cenas que interpreta a canção Baião, do grupo Rebanhão. Elementos entram e saem de cena no estilo cartoon: sertão, canhões, lampiões, cobra de perna curta, ruas do Brasil e coral final. Tem play, linha do tempo, troca de cena e uma batida de zabumba opcional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#1b1109;color:#fff3dc;font-family:'Fredoka',system-ui,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 28px}
+h1{font-family:'Bangers',Impact,sans-serif;font-weight:400;letter-spacing:2px;font-size:clamp(26px,5vw,44px);margin:0 0 2px;color:#ffd34d;text-shadow:3px 3px 0 #7a2e0e}
+.sub{margin:0 0 12px;font-size:14px;opacity:.75;text-align:center}
+.wrap{width:100%;max-width:980px}
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:4px solid #3b2415;box-shadow:0 10px 40px #000a;background:#000}
+svg#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{margin-top:10px;background:#2a1a0e;border:2px solid #3b2415;border-radius:14px;padding:10px 14px;min-height:78px}
+.cap b{display:block;font-family:'Bangers',Impact,sans-serif;font-weight:400;letter-spacing:1.5px;color:#ffd34d;font-size:21px}
+.cap span{font-size:15px;line-height:1.35}
+.ctl{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;color:#fff3dc;background:#4a2a14;border:2px solid #6b3f1d;border-radius:10px;padding:6px 12px;cursor:pointer}
+button:hover{background:#5d3619}
+button.big{background:#e0722b;border-color:#ffb067;font-weight:600;min-width:92px}
+button.on{background:#2f7d4f;border-color:#7be0a3}
+input[type=range]{flex:1;min-width:160px;accent-color:#ffb52e}
+.time{font-variant-numeric:tabular-nums;min-width:96px;text-align:center;font-size:14px}
+.chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:3px 9px;font-size:12px;border-radius:999px;background:#2a1a0e;border-color:#4a2a14}
+.chips button.cur{background:#ffd34d;color:#3b1a05;border-color:#ffd34d;font-weight:600}
+a{color:#ffb067}
+.start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle,#ffb52ecc,#b8541fdd);cursor:pointer;z-index:5;text-align:center;padding:16px}
+.start h2{font-family:'Bangers',Impact,sans-serif;font-weight:400;font-size:clamp(46px,11vw,110px);margin:0;color:#fff;text-shadow:5px 5px 0 #6a230a;letter-spacing:3px}
+.start p{margin:0;font-size:clamp(14px,2.4vw,20px)}
+.start .go{background:#fff3dc;color:#7a2e0e;border-radius:999px;padding:10px 26px;font-weight:600;font-size:20px}
+.start.hide{display:none}
+
+/* ---------- motor de animação ---------- */
+.scene{visibility:hidden}
+.scene.on{visibility:visible}
+.bg{animation:bgio var(--sd) linear both}
+@keyframes bgio{0%{opacity:0}2.5%{opacity:1}97.5%{opacity:1}100%{opacity:0}}
+.fx,.stay{animation-delay:var(--d,0s);animation-fill-mode:both;animation-timing-function:linear}
+.fx{animation-name:fly;animation-duration:var(--ed,calc(var(--sd) - var(--d,0s)))}
+.stay{animation-name:flyin;animation-duration:var(--ed,1.2s)}
+@keyframes fly{
+ 0%{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fs,1)) rotate(var(--fr,0deg));opacity:var(--o0,1);animation-timing-function:cubic-bezier(.2,1.5,.4,1)}
+ 7%{transform:none;opacity:1}
+ 92%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.6,-.4,.8,.4)}
+ 100%{transform:translate(var(--tx,var(--fx,0px)),var(--ty,var(--fy,0px))) scale(var(--ts,var(--fs,1))) rotate(var(--tr,var(--fr,0deg)));opacity:var(--o1,1)}}
+@keyframes flyin{
+ 0%{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fs,1)) rotate(var(--fr,0deg));opacity:var(--o0,1);animation-timing-function:cubic-bezier(.2,1.5,.4,1)}
+ 100%{transform:none;opacity:1}}
+.bob{animation:bob var(--bt,.5s) ease-in-out var(--bd,0s) infinite alternate}
+@keyframes bob{to{transform:translateY(var(--by,-8px))}}
+.wig{transform-box:fill-box;transform-origin:50% 100%;animation:wig var(--bt,.6s) ease-in-out var(--bd,0s) infinite alternate}
+@keyframes wig{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin var(--bt,4s) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse var(--bt,.8s) ease-in-out var(--bd,0s) infinite alternate}
+@keyframes pulse{to{transform:scale(1.18)}}
+.flick{transform-box:fill-box;transform-origin:50% 100%;animation:flick .22s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1,.9) rotate(-3deg)}to{transform:scale(.92,1.1) rotate(3deg)}}
+.squeeze{transform-box:fill-box;transform-origin:center;animation:sq .5s ease-in-out infinite alternate}
+@keyframes sq{to{transform:scaleX(.62)}}
+.cross{animation:cross var(--cd,9s) linear var(--d,0s) infinite both}
+@keyframes cross{from{transform:translateX(960px)}to{transform:translateX(-340px)}}
+.runx{animation:runx var(--rd,3.6s) linear var(--d,0s) var(--n,3) both}
+@keyframes runx{from{transform:translateX(-140px)}to{transform:translateX(940px)}}
+.rise{animation:rise var(--cd,4s) ease-out var(--d,0s) infinite both}
+@keyframes rise{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx,30px),-140px) scale(1.2) rotate(20deg);opacity:0}}
+.fall{animation:fall var(--cd,1s) linear var(--d,0s) infinite both}
+@keyframes fall{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(var(--dy,90px));opacity:0}}
+.shot{animation:shot 2.4s linear var(--d,0s) 3 both}
+@keyframes shot{0%{transform:translate(0,0);opacity:0}4%{opacity:1}50%{transform:translate(250px,-120px)}96%{opacity:1}100%{transform:translate(500px,0);opacity:0}}
+.boom{transform-box:fill-box;transform-origin:center;animation:boom 2.4s linear var(--d,0s) 3 both}
+@keyframes boom{0%,70%{opacity:0;transform:scale(0)}85%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1.7)}}
+.burst{animation:burst .7s ease-out var(--d,0s) infinite both}
+@keyframes burst{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(230px,-50px);opacity:0}}
+.toss{animation:toss 1.3s ease-in-out var(--d,0s) infinite both}
+@keyframes toss{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-70px) rotate(300deg)}100%{transform:translateY(0) rotate(720deg)}}
+.flyaway{animation:flyaway 2.2s ease-in var(--d,0s) infinite both}
+@keyframes flyaway{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1;transform:translate(10px,-30px) scale(1)}100%{transform:translate(220px,-260px) scale(.7) rotate(25deg);opacity:0}}
+.snuff{transform-box:fill-box;transform-origin:50% 100%;animation:snuff .5s ease-in var(--d,0s) both}
+@keyframes snuff{to{transform:scale(0)}}
+.climb{animation:climb var(--cd,13s) linear var(--d,2s) both}
+@keyframes climb{0%{transform:translate(0,0) scale(1);opacity:0}2%{opacity:1}16%{transform:translate(63px,-54px) scale(.9)}33%{transform:translate(58px,-110px) scale(.82)}50%{transform:translate(48px,-166px) scale(.74)}66%{transform:translate(100px,-220px) scale(.66)}83%{transform:translate(218px,-286px) scale(.58)}100%{transform:translate(260px,-330px) scale(.5)}}
+.climb2{animation:climb2 var(--cd,14s) linear var(--d,2s) both}
+@keyframes climb2{0%{transform:translate(0,0) scale(1);opacity:0}3%{opacity:1}16%{transform:translate(128px,-18px) scale(.95)}33%{transform:translate(242px,-51px) scale(.85)}50%{transform:translate(346px,-94px) scale(.76)}66%{transform:translate(440px,-140px) scale(.68)}83%{transform:translate(610px,-215px) scale(.6)}100%{transform:translate(780px,-290px) scale(.5)}}
+.trap{animation:trap 6s linear var(--d,1s) both}
+@keyframes trap{0%{transform:translate(-800px,0)}60%{transform:translate(0,0) scale(1)}72%{transform:translate(0,0) scale(1)}100%{transform:translate(0,40px) scale(0) rotate(540deg)}}
+.fat{animation:fat 3s ease-in-out var(--d,0s) both}
+@keyframes fat{from{transform:scale(.65,1)}to{transform:scale(.95,1)}}
+.draw{stroke-dasharray:var(--len,200);animation:draw 1.2s ease-out var(--d,0s) both}
+@keyframes draw{from{stroke-dashoffset:var(--len,200)}to{stroke-dashoffset:0}}
+.conf{animation:conf var(--cd,4s) linear var(--d,0s) infinite both}
+@keyframes conf{0%{transform:translateY(-30px) rotate(0)}100%{transform:translateY(500px) rotate(540deg)}}
+.glowoff{transform-box:fill-box;transform-origin:center;animation:glowoff .6s ease-in var(--d,0s) both}
+@keyframes glowoff{to{transform:scale(.1);opacity:0}}
+.t-title{font-family:'Bangers',Impact,sans-serif;paint-order:stroke;stroke:#5a1f00;stroke-width:7px;stroke-linejoin:round;fill:#fff;text-anchor:middle}
+.t-small{font-family:'Fredoka',sans-serif;font-weight:600;text-anchor:middle}
+</style>
+</head>
+<body>
+<h1>BAIÃO</h1>
+<p class="sub">Rebanhão · leitura da música em desenho animado · 12 cenas, ~4 min</p>
+
+<div class="wrap">
+<div class="stage" id="stageBox">
+<svg id="stage" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-label="Desenho animado da música Baião">
+<defs>
+ <linearGradient id="gDawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a4c"/><stop offset=".6" stop-color="#ffd27a"/><stop offset="1" stop-color="#fff0c4"/></linearGradient>
+ <linearGradient id="gCrazy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7eb6"/><stop offset=".5" stop-color="#ffb347"/><stop offset="1" stop-color="#7ee0ff"/></linearGradient>
+ <linearGradient id="gDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3b78"/><stop offset=".6" stop-color="#d9715a"/><stop offset="1" stop-color="#ffc077"/></linearGradient>
+ <linearGradient id="gGrey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d6068"/><stop offset="1" stop-color="#cba57a"/></linearGradient>
+ <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0b24"/><stop offset="1" stop-color="#2a2150"/></linearGradient>
+ <linearGradient id="gMoney" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#e5c86a"/></linearGradient>
+ <linearGradient id="gCity" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1b4a"/><stop offset="1" stop-color="#8a4a6a"/></linearGradient>
+ <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb4ff"/><stop offset="1" stop-color="#d8f1ff"/></linearGradient>
+ <linearGradient id="gBr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fc1ff"/><stop offset="1" stop-color="#fff6c8"/></linearGradient>
+ <linearGradient id="gStage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d18"/><stop offset="1" stop-color="#7a1e2c"/></linearGradient>
+ <radialGradient id="gGlow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffb52e" stop-opacity="0"/></radialGradient>
+ <pattern id="win" width="18" height="24" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="9" height="12" rx="1" fill="#ffe08a" opacity=".85"/></pattern>
+
+ <path id="heart" d="M0 -10 C-26 -42 -64 -8 0 40 C64 -8 26 -42 0 -10Z"/>
+ <path id="star" d="M0 -14 L4 -4 L15 -4 L6 3 L9 14 L0 7 L-9 14 L-6 3 L-15 -4 L-4 -4Z"/>
+ <path id="flame" d="M0 -30 C-10 -16 -9 -6 0 0 C9 -6 10 -16 0 -30Z"/>
+
+ <g id="man">
+  <rect x="-11" y="-42" width="9" height="42" rx="3" fill="#33415c"/><rect x="2" y="-42" width="9" height="42" rx="3" fill="#33415c"/>
+  <ellipse cx="-8" cy="0" rx="9" ry="4" fill="#222"/><ellipse cx="9" cy="0" rx="9" ry="4" fill="#222"/>
+  <rect x="-17" y="-86" width="34" height="48" rx="12" style="fill:var(--c,#d64545)"/>
+  <rect x="-27" y="-80" width="10" height="34" rx="5" style="fill:var(--c,#d64545)" transform="rotate(12 -22 -80)"/>
+  <rect x="17" y="-80" width="10" height="34" rx="5" style="fill:var(--c,#d64545)" transform="rotate(-12 22 -80)"/>
+  <circle cx="0" cy="-102" r="16" fill="#f1c392"/>
+  <path d="M-16 -106 Q0 -128 16 -106 Q8 -114 -16 -106Z" style="fill:var(--h,#3b2a1e)"/>
+  <circle cx="-6" cy="-102" r="2" fill="#222"/><circle cx="6" cy="-102" r="2" fill="#222"/>
+  <path d="M-5 -94 Q0 -90 5 -94" stroke="#222" fill="none" stroke-width="2" stroke-linecap="round"/>
+ </g>
+ <g id="woman">
+  <rect x="-8" y="-34" width="6" height="34" fill="#f1c392"/><rect x="2" y="-34" width="6" height="34" fill="#f1c392"/>
+  <rect x="-17" y="-114" width="34" height="44" rx="15" fill="#2a1a12"/>
+  <path d="M-24 -30 L-13 -82 L13 -82 L24 -30 Z" style="fill:var(--c,#e0559b)"/>
+  <circle cx="0" cy="-100" r="14" fill="#f1c392"/>
+  <circle cx="-5" cy="-100" r="2" fill="#222"/><circle cx="5" cy="-100" r="2" fill="#222"/>
+  <path d="M-4 -93 Q0 -90 4 -93" stroke="#c0392b" fill="none" stroke-width="2"/>
+ </g>
+ <g id="jesus">
+  <path d="M-34 0 L-18 -88 L18 -88 L34 0 Z" fill="#fff" stroke="#e6dccb" stroke-width="2"/>
+  <path d="M-16 -86 L-54 -60 L-46 -48 L-12 -68Z" fill="#fff" stroke="#e6dccb" stroke-width="2"/>
+  <path d="M16 -86 L54 -60 L46 -48 L12 -68Z" fill="#fff" stroke="#e6dccb" stroke-width="2"/>
+  <circle cx="-52" cy="-54" r="6" fill="#f0c9a3"/><circle cx="52" cy="-54" r="6" fill="#f0c9a3"/>
+  <rect x="-17" y="-56" width="34" height="6" fill="#c9a24a"/>
+  <path d="M-17 -100 Q-22 -128 0 -124 Q22 -128 17 -100 L19 -78 Q8 -88 0 -86 Q-8 -88 -19 -78Z" fill="#6b4423"/>
+  <circle cx="0" cy="-102" r="14" fill="#f0c9a3"/>
+  <path d="M-10 -98 Q0 -78 10 -98 Q0 -90 -10 -98Z" fill="#6b4423"/>
+  <circle cx="-5" cy="-104" r="1.8" fill="#222"/><circle cx="5" cy="-104" r="1.8" fill="#222"/>
+  <ellipse cx="0" cy="-124" rx="24" ry="7" fill="none" stroke="#ffd34d" stroke-width="5"/>
+ </g>
+ <g id="plane">
+  <path d="M-6 0 L-28 -28 L-16 -28 L12 0Z" fill="#cfd8e3"/><path d="M-6 0 L-28 28 L-16 28 L12 0Z" fill="#b8c4d3"/>
+  <ellipse rx="42" ry="11" fill="#fff"/><path d="M-34 -2 L-48 -20 L-38 -20 L-24 -2Z" fill="#e0554b"/>
+  <circle cx="26" cy="-2" r="4" fill="#6bb6ff"/><circle cx="12" cy="-2" r="3" fill="#6bb6ff"/><circle cx="0" cy="-2" r="3" fill="#6bb6ff"/>
+ </g>
+ <g id="cactus">
+  <path d="M0 0 V-62" stroke="#3c9a5a" stroke-width="17" stroke-linecap="round"/>
+  <path d="M0 -26 H-18 V-48" stroke="#3c9a5a" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M0 -36 H18 V-56" stroke="#3c9a5a" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+ <g id="cloud"><ellipse cx="0" cy="0" rx="44" ry="14"/><circle cx="-16" cy="-10" r="15"/><circle cx="10" cy="-15" r="19"/></g>
+ <g id="sun"><g class="spin" style="--bt:20s"><circle r="58" fill="none" stroke="#ffd34d" stroke-width="14" stroke-dasharray="8 14"/></g><circle r="40"/></g>
+ <g id="accordion">
+  <rect x="-32" y="-18" width="15" height="38" rx="3" fill="#b22a2a"/><rect x="17" y="-18" width="15" height="38" rx="3" fill="#b22a2a"/>
+  <g class="squeeze"><rect x="-17" y="-14" width="34" height="30" fill="#f4e3c1"/><path d="M-9 -14V16M-1 -14V16M7 -14V16" stroke="#c9a96b" stroke-width="2"/></g>
+ </g>
+ <g id="drum"><rect x="-22" y="-24" width="44" height="40" rx="6" fill="#8b4a1f"/><ellipse cx="0" cy="-24" rx="22" ry="8" fill="#f4e3c1" stroke="#5a2f10" stroke-width="2"/><path d="M-22 -10 L0 8 L22 -10" stroke="#5a2f10" fill="none" stroke-width="2"/></g>
+ <g id="cannon">
+  <g transform="translate(0,-26) rotate(-15)"><rect x="-6" y="-9" width="62" height="18" rx="6" fill="#2f2f38"/><rect x="50" y="-12" width="12" height="24" rx="4" fill="#1d1d24"/></g>
+  <circle cx="0" cy="-16" r="16" fill="#5b3a1e" stroke="#2b1a0c" stroke-width="3"/><path d="M-16 -16H16M0 -32V0" stroke="#2b1a0c" stroke-width="2"/>
+ </g>
+ <g id="lamphat"><ellipse cx="0" cy="-116" rx="27" ry="8" fill="#6b3f17"/><path d="M-18 -116 Q0 -150 18 -116Z" fill="#7a4a1c"/><circle cx="-8" cy="-123" r="2.4" fill="#ffd34d"/><circle cx="0" cy="-128" r="2.4" fill="#ffd34d"/><circle cx="8" cy="-123" r="2.4" fill="#ffd34d"/>
+   <circle cx="-6" cy="-102" r="5.5" fill="none" stroke="#111" stroke-width="1.8"/><circle cx="6" cy="-102" r="5.5" fill="none" stroke="#111" stroke-width="1.8"/></g>
+ <g id="candeeiro"><path d="M-14 0 H14 L10 -26 H-10Z" fill="#b5651d"/><rect x="-3" y="-34" width="6" height="8" fill="#7a4a1c"/><path d="M-18 -4 Q-30 -20 -16 -22" stroke="#7a4a1c" stroke-width="4" fill="none"/></g>
+ <g id="lamparina"><path d="M-16 0 Q-22 -26 -6 -34 H6 Q22 -26 16 0Z" fill="#9ad6e8" stroke="#5aa3b8" stroke-width="2" opacity=".9"/><rect x="-3" y="-42" width="6" height="10" fill="#555"/></g>
+ <g id="cap"><path d="M-22 0 L0 -10 L22 0 L0 10Z" fill="#222"/><rect x="-10" y="2" width="20" height="9" fill="#333"/><path d="M18 0 L22 14" stroke="#ffd34d" stroke-width="2.5"/></g>
+ <g id="spray"><rect x="-8" y="-30" width="16" height="30" rx="3" fill="#e0554b"/><rect x="-5" y="-38" width="10" height="8" fill="#ccc"/></g>
+ <g id="palm"><path d="M0 0 Q8 -40 0 -86" stroke="#7a4a1c" stroke-width="8" fill="none"/>
+   <g fill="#2f9a4a"><ellipse cx="-24" cy="-92" rx="26" ry="7" transform="rotate(-25 0 -86)"/><ellipse cx="24" cy="-92" rx="26" ry="7" transform="rotate(25 0 -86)"/><ellipse cx="-20" cy="-86" rx="26" ry="7" transform="rotate(20 0 -86)"/><ellipse cx="20" cy="-86" rx="26" ry="7" transform="rotate(-20 0 -86)"/><ellipse cx="0" cy="-100" rx="7" ry="22"/></g></g>
+ <g id="balloon"><path d="M0 32 L-5 42 H5Z" fill="#ffd34d"/><ellipse rx="27" ry="33" fill="#ffd34d" stroke="#d9a200" stroke-width="2"/><circle cx="-9" cy="-6" r="3.5" fill="#222"/><circle cx="9" cy="-6" r="3.5" fill="#222"/><path d="M-12 8 Q0 22 12 8" stroke="#222" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M0 42 Q-8 60 0 80" stroke="#999" fill="none"/></g>
+ <g id="flower"><path d="M0 0 V-34" stroke="#2f8f4a" stroke-width="4"/><g fill="#ff6fa8"><circle cx="0" cy="-48" r="8"/><circle cx="12" cy="-40" r="8"/><circle cx="-12" cy="-40" r="8"/><circle cx="8" cy="-52" r="8"/><circle cx="-8" cy="-52" r="8"/></g><circle cx="0" cy="-45" r="6" fill="#ffd34d"/></g>
+ <g id="bill"><g class="wig" style="--bt:.15s"><path d="M-22 0 Q-40 -26 -54 -10 Q-38 -8 -22 4Z" fill="#fff"/><path d="M22 0 Q40 -26 54 -10 Q38 -8 22 4Z" fill="#fff"/></g><rect x="-22" y="-12" width="44" height="24" rx="3" fill="#7bc47f" stroke="#2e7d32" stroke-width="2"/><circle r="6" fill="#2e7d32" opacity=".45"/></g>
+ <g id="building"><rect x="0" y="-150" width="110" height="150" fill="#d9a96a"/><rect x="0" y="-150" width="110" height="150" fill="url(#win)"/><rect x="-6" y="-158" width="122" height="10" fill="#8a5a2b"/></g>
+ <g id="bus"><rect x="-70" y="-60" width="140" height="48" rx="10" fill="#f6c915"/><rect x="-62" y="-52" width="22" height="18" fill="#7fd0ff"/><rect x="-34" y="-52" width="22" height="18" fill="#7fd0ff"/><rect x="-6" y="-52" width="22" height="18" fill="#7fd0ff"/><rect x="22" y="-52" width="22" height="18" fill="#7fd0ff"/><rect x="-70" y="-26" width="140" height="6" fill="#169b4e"/><circle cx="-40" cy="-10" r="12" fill="#222"/><circle cx="40" cy="-10" r="12" fill="#222"/><circle cx="-40" cy="-10" r="5" fill="#ccc"/><circle cx="40" cy="-10" r="5" fill="#ccc"/></g>
+ <g id="ball"><circle r="12" fill="#fff" stroke="#222" stroke-width="2"/><path d="M0 -5 L5 -1 L3 5 H-3 L-5 -1Z" fill="#222"/></g>
+</defs>
+
+<!-- ======================= CENA 0 · abertura ======================= -->
+<g class="scene" id="s0" style="--sd:23s">
+ <rect class="bg" width="800" height="450" fill="url(#gDawn)"/>
+ <g transform="translate(400,300)"><g class="fx" style="--fy:240px;--d:.3s"><use href="#sun" fill="#fff0a0"/></g></g>
+ <g transform="translate(0,95)" fill="#fff"><g class="cross" style="--cd:26s;--d:-4s"><use href="#cloud"/></g></g>
+ <g transform="translate(0,60)" fill="#fff" opacity=".85"><g class="cross" style="--cd:34s;--d:-20s"><use href="#cloud" transform="scale(.7)"/></g></g>
+ <path d="M0 365 Q200 310 400 355 T800 340 V450 H0Z" fill="#c9622b"/><rect y="385" width="800" height="70" fill="#a84a1f"/>
+ <g transform="translate(110,385)"><g class="fx" style="--fs:0;--d:1s"><use href="#cactus"/></g></g>
+ <g transform="translate(715,390)"><g class="fx" style="--fs:0;--d:1.4s"><use href="#cactus" transform="scale(1.2)"/></g></g>
+ <g transform="translate(40,420)"><g class="fx" style="--fs:0;--d:1.8s"><use href="#cactus" transform="scale(.6)"/></g></g>
+ <!-- sanfoneiro -->
+ <g transform="translate(250,400)"><g class="fx" style="--fx:-420px;--d:2s"><g class="bob" style="--bt:.45s"><use href="#man" style="--c:#2f9a4a"/><use href="#accordion" y="-52"/></g></g></g>
+ <!-- zabumba -->
+ <g transform="translate(550,400)"><g class="fx" style="--fx:440px;--d:3.4s"><g class="bob" style="--bt:.6s"><use href="#man" style="--c:#e0a82e;--h:#111" transform="scale(-1,1)"/><use href="#drum" y="-30"/></g></g></g>
+ <!-- triângulo -->
+ <g transform="translate(400,410)"><g class="fx" style="--fy:-520px;--d:4.8s"><g class="bob" style="--bt:.3s"><use href="#man" style="--c:#9b59d0;--h:#a55"/><g transform="translate(24,-80)"><g class="wig"><path d="M0 0 L16 28 H-16Z" fill="none" stroke="#e8e8e8" stroke-width="3"/></g></g></g></g></g>
+ <g fill="#fff" font-size="30" font-family="serif" stroke="#7a2e0e" stroke-width="1">
+  <text class="rise" x="250" y="320" style="--d:3s;--cd:3s;--dx:-30px">♪</text><text class="rise" x="270" y="320" style="--d:4.2s;--cd:3.4s;--dx:40px">♫</text>
+  <text class="rise" x="550" y="330" style="--d:5s;--cd:3.2s;--dx:30px">♪</text><text class="rise" x="400" y="320" style="--d:6s;--cd:3.6s;--dx:-20px">♫</text>
+  <text class="rise" x="300" y="320" style="--d:7.5s;--cd:3s;--dx:10px">♪</text><text class="rise" x="560" y="330" style="--d:9s;--cd:3.5s;--dx:-40px">♫</text>
+ </g>
+ <g transform="translate(0,190)"><g font-size="120" class="t-title">
+  <text x="190" class="fx" style="--fy:-520px;--d:8s;--ed:13s">B</text><text x="285" class="fx" style="--fy:-520px;--d:8.25s;--ed:12.75s">A</text>
+  <text x="365" class="fx" style="--fy:-520px;--d:8.5s;--ed:12.5s">I</text><text x="460" class="fx" style="--fy:-520px;--d:8.75s;--ed:12.25s">Ã</text><text x="570" class="fx" style="--fy:-520px;--d:9s;--ed:12s">O</text></g>
+  <text x="400" y="52" font-size="26" class="t-small" fill="#fff" stroke="#5a1f00" stroke-width="5" paint-order="stroke"><tspan class="fx" style="--fy:300px;--d:10s;--ed:10.5s">Rebanhão · 35 anos</tspan></text></g>
+</g>
+
+<!-- ======================= CENA 1 · vida louca ======================= -->
+<g class="scene" id="s1" style="--sd:22s">
+ <rect class="bg" width="800" height="450" fill="url(#gCrazy)"/>
+ <g transform="translate(400,225)" opacity=".2"><g class="spin" style="--bt:10s"><circle r="260" fill="none" stroke="#fff" stroke-width="420" stroke-dasharray="38 38"/></g></g>
+ <rect y="372" width="800" height="80" fill="#b8541f"/><path d="M0 372H800" stroke="#7a2e0e" stroke-width="4"/>
+ <!-- avião -->
+ <g transform="translate(0,95)"><g class="runx" style="--rd:3s;--n:4;--d:.4s"><g class="bob" style="--bt:.4s"><use href="#plane"/></g></g></g>
+ <!-- mulher -->
+ <g transform="translate(0,372)"><g class="runx" style="--rd:3.6s;--n:3;--d:0s"><g class="bob" style="--bt:.17s;--by:-12px"><use href="#woman" style="--c:#e0559b"/></g></g></g>
+ <!-- homem -->
+ <g transform="translate(0,372)"><g class="runx" style="--rd:3.6s;--n:3;--d:.9s"><g class="bob" style="--bt:.15s;--by:-14px"><use href="#man" style="--c:#2d7dd2" transform="rotate(8)"/><g transform="translate(6,-140)"><g class="pulse"><use href="#heart" transform="scale(.28)" fill="#ff3d6e"/></g></g></g></g></g>
+ <!-- Jesus chega -->
+ <g transform="translate(570,262)"><g class="fx" style="--fs:0;--d:12.5s"><g class="spin" style="--bt:14s"><circle r="130" fill="none" stroke="#ffe27a" stroke-width="40" stroke-dasharray="10 22" opacity=".6"/></g></g></g>
+ <g transform="translate(570,372)"><g class="fx" style="--fx:520px;--d:12.5s"><g class="bob" style="--bt:1.2s;--by:-4px"><use href="#jesus"/></g></g></g>
+ <g transform="translate(300,372)"><g class="fx" style="--fx:-520px;--d:13.2s"><use href="#man" style="--c:#2d7dd2"/></g></g>
+ <g transform="translate(300,240)"><g class="fx" style="--fs:0;--ts:0;--d:15.5s;--ed:3s"><use href="#heart" fill="#8d8d8d" transform="scale(.9)"/></g></g>
+ <g transform="translate(300,240)"><g class="fx" style="--fs:0;--d:18.3s"><g class="pulse"><use href="#heart" fill="#ff2e5e" transform="scale(.95)"/></g></g></g>
+ <g fill="#fff3a8"><g transform="translate(230,215)"><g class="fx" style="--fs:0;--d:18.5s"><use href="#star"/></g></g><g transform="translate(375,200)"><g class="fx" style="--fs:0;--d:18.7s"><use href="#star"/></g></g><g transform="translate(250,160)"><g class="fx" style="--fs:0;--d:18.9s"><use href="#star" transform="scale(.7)"/></g></g><g transform="translate(350,150)"><g class="fx" style="--fs:0;--d:19.1s"><use href="#star" transform="scale(.8)"/></g></g></g>
+</g>
+
+<!-- ======================= CENA 2 · magro e o deserto ======================= -->
+<g class="scene" id="s2" style="--sd:17s">
+ <rect class="bg" width="800" height="450" fill="url(#gDusk)"/>
+ <path d="M0 370 Q220 330 420 365 T800 350 V450 H0Z" fill="#b5642f"/><rect y="390" width="800" height="60" fill="#8f4a22"/>
+ <g transform="translate(90,395)"><use href="#cactus"/></g><g transform="translate(720,400)"><use href="#cactus" transform="scale(1.2)"/></g>
+ <!-- nuvem de chuva -->
+ <g transform="translate(300,110)"><g class="fx" style="--fx:-420px;--tx:520px;--d:.4s;--ed:8s"><g fill="#6c7585"><use href="#cloud" transform="scale(1.6)"/></g>
+   <g stroke="#7fb4ff" stroke-width="3" stroke-linecap="round"><path class="fall" style="--d:0s;--cd:.7s;--dy:150px" d="M-40 20v12"/><path class="fall" style="--d:.2s;--cd:.7s;--dy:150px" d="M-10 24v12"/><path class="fall" style="--d:.4s;--cd:.7s;--dy:150px" d="M20 20v12"/><path class="fall" style="--d:.1s;--cd:.7s;--dy:150px" d="M45 24v12"/></g></g></g>
+ <!-- magro -->
+ <g transform="translate(300,392)"><g class="fat" style="--d:11s"><g class="fx" style="--fx:-480px;--d:1s"><g class="bob" style="--bt:.9s;--by:-3px"><use href="#man" style="--c:#4a4a55"/><rect x="-2" y="-84" width="4" height="46" fill="#ececec"/>
+   <path d="M-17 -52 h12 v13 q-6 5 -12 0z" fill="#fff" stroke="#bbb"/><path d="M5 -52 h12 v13 q-6 5 -12 0z" fill="#fff" stroke="#bbb"/>
+   <g transform="translate(0,-110)"><g class="spin" style="--bt:1.5s"><circle cx="30" cy="0" r="3" fill="#666"/><circle cx="-26" cy="8" r="3" fill="#777"/></g></g></g></g></g></g>
+ <text x="300" y="290" class="t-title fx" font-size="40" style="--fs:0;--d:3s;--ed:6s;stroke-width:5px">grrr…</text>
+ <!-- Jesus -->
+ <g transform="translate(570,392)"><g class="fx" style="--fx:500px;--d:8s"><g class="spin" style="--bt:12s;--ox:0"></g><g class="bob" style="--bt:1.2s;--by:-4px"><use href="#jesus"/></g></g></g>
+ <g transform="translate(570,270)"><g class="fx" style="--fs:0;--d:8.6s"><g class="spin" style="--bt:14s"><circle r="120" fill="none" stroke="#ffe27a" stroke-width="30" stroke-dasharray="10 20" opacity=".55"/></g></g></g>
+ <g transform="translate(430,400)"><g class="fx" style="--fs:0;--d:11.5s"><use href="#flower"/></g></g>
+ <g transform="translate(180,405)"><g class="fx" style="--fs:0;--d:12.3s"><use href="#flower" transform="scale(1.2)"/></g></g>
+ <g transform="translate(240,420)"><g class="fx" style="--fs:0;--d:13.1s"><use href="#flower" transform="scale(.8)"/></g></g>
+ <g transform="translate(300,230)"><g class="fx" style="--fs:0;--d:12s"><g class="pulse"><use href="#heart" fill="#ff2e5e" transform="scale(.7)"/></g></g></g>
+</g>
+
+<!-- ======================= CENA 3 · mundão de canhões ======================= -->
+<g class="scene" id="s3" style="--sd:18s">
+ <rect class="bg" width="800" height="450" fill="url(#gGrey)"/>
+ <g fill="#4a4d55" opacity=".5"><g transform="translate(0,90)"><g class="cross" style="--cd:22s;--d:-5s"><use href="#cloud" transform="scale(2)"/></g></g><g transform="translate(0,150)"><g class="cross" style="--cd:28s;--d:-18s"><use href="#cloud" transform="scale(1.5)"/></g></g></g>
+ <rect y="385" width="800" height="70" fill="#8f6a46"/>
+ <g transform="translate(110,390)"><g class="fx" style="--fs:0;--d:.3s;--ed:9s"><use href="#cannon"/></g></g>
+ <g transform="translate(690,390) scale(-1,1)"><g class="fx" style="--fs:0;--d:.6s;--ed:8.7s"><use href="#cannon"/></g></g>
+ <g transform="translate(170,356)"><g class="shot" style="--d:1.4s"><circle r="9" fill="#111"/></g></g>
+ <g transform="translate(630,356) scale(-1,1)"><g class="shot" style="--d:2.1s"><circle r="9" fill="#111"/></g></g>
+ <text class="t-title boom" x="640" y="340" font-size="54" style="--d:1.4s;fill:#ffd34d">BUM!</text>
+ <text class="t-title boom" x="160" y="340" font-size="54" style="--d:2.1s;fill:#ff8a4c">POW!</text>
+ <!-- metralhadora -->
+ <g transform="translate(330,390)"><g class="fx" style="--fy:300px;--d:5.5s;--ed:4s"><rect x="-26" y="-22" width="52" height="12" rx="4" fill="#222"/><path d="M-20 -10 L-30 0 M10 -10 L22 0" stroke="#222" stroke-width="4"/><rect x="20" y="-26" width="34" height="6" fill="#333"/>
+   <g fill="#ffd34d"><circle class="burst" style="--d:0s" cx="60" cy="-24" r="3.5"/><circle class="burst" style="--d:.12s" cx="60" cy="-24" r="3.5"/><circle class="burst" style="--d:.25s" cx="60" cy="-24" r="3.5"/><circle class="burst" style="--d:.37s" cx="60" cy="-24" r="3.5"/><circle class="burst" style="--d:.5s" cx="60" cy="-24" r="3.5"/></g></g></g>
+ <!-- faculdade -->
+ <g transform="translate(40,395)"><g class="fx" style="--fx:-340px;--d:9.6s"><rect x="0" y="-150" width="190" height="150" fill="#e8dcc0" stroke="#7a6a4a" stroke-width="3"/><path d="M-10 -150 L95 -195 L200 -150Z" fill="#b5a47a"/>
+   <g fill="#fff" stroke="#bfb08a"><rect x="14" y="-142" width="14" height="138"/><rect x="60" y="-142" width="14" height="138"/><rect x="116" y="-142" width="14" height="138"/><rect x="162" y="-142" width="14" height="138"/></g>
+   <rect x="38" y="-182" width="116" height="22" rx="4" fill="#24406e"/><text x="96" y="-166" class="t-small" font-size="14" fill="#fff">FACULDADE</text></g></g>
+ <g transform="translate(300,392)"><g class="fx" style="--fy:-520px;--d:10.4s"><g class="bob" style="--bt:.5s"><use href="#man" style="--c:#222"/><use href="#lamphat"/></g></g></g>
+ <g transform="translate(410,392)"><g class="fx" style="--fy:-520px;--d:10.8s"><g class="bob" style="--bt:.42s"><use href="#man" style="--c:#222"/><use href="#lamphat"/></g></g></g>
+ <g transform="translate(520,392)"><g class="fx" style="--fy:-520px;--d:11.2s"><g class="bob" style="--bt:.55s"><use href="#man" style="--c:#222"/><use href="#lamphat"/></g></g></g>
+ <g transform="translate(630,392)"><g class="fx" style="--fy:-520px;--d:11.6s"><g class="bob" style="--bt:.48s"><use href="#man" style="--c:#222"/><use href="#lamphat"/></g></g></g>
+ <g><g transform="translate(300,240)"><g class="toss" style="--d:12s"><use href="#cap"/></g></g><g transform="translate(410,240)"><g class="toss" style="--d:12.4s"><use href="#cap"/></g></g><g transform="translate(520,240)"><g class="toss" style="--d:12.8s"><use href="#cap"/></g></g><g transform="translate(630,240)"><g class="toss" style="--d:13.2s"><use href="#cap"/></g></g></g>
+</g>
+
+<!-- ======================= CENA 4 · lampião, lamparina, candeeiro ======================= -->
+<g class="scene" id="s4" style="--sd:15s">
+ <rect class="bg" width="800" height="450" fill="url(#gNight)"/>
+ <g fill="#fff" id="stars4"></g>
+ <circle cx="680" cy="80" r="30" fill="#f3efd0"/><circle cx="692" cy="72" r="26" fill="#14122b" opacity=".35"/>
+ <rect y="390" width="800" height="60" fill="#241b3a"/>
+ <!-- brilhos -->
+ <g transform="translate(200,320)"><g class="fx" style="--fs:0;--d:.8s;--ed:6.2s;--ts:0;--o1:0"><circle r="120" fill="url(#gGlow)" class="pulse" style="--bt:.4s"/></g></g>
+ <g transform="translate(400,330)"><g class="fx" style="--fs:0;--d:2.2s;--ed:6.3s;--ts:0;--o1:0"><circle r="110" fill="url(#gGlow)" class="pulse" style="--bt:.5s"/></g></g>
+ <g transform="translate(600,330)"><g class="fx" style="--fs:0;--d:3.6s;--ed:6.4s;--ts:0;--o1:0"><circle r="110" fill="url(#gGlow)" class="pulse" style="--bt:.45s"/></g></g>
+ <!-- objetos -->
+ <g transform="translate(200,395)"><g class="fx" style="--fy:-500px;--d:.8s"><use href="#man" style="--c:#8a5a2b"/><use href="#lamphat"/>
+   <g transform="translate(36,-46)"><use href="#candeeiro" transform="scale(.8)"/><g transform="translate(0,-30)"><g class="snuff" style="--d:6.1s"><g class="flick"><use href="#flame" fill="#ffb52e"/></g></g></g></g></g></g>
+ <g transform="translate(400,395)"><g class="fx" style="--fy:-500px;--d:2.2s"><use href="#lamparina" transform="scale(1.9)"/><g transform="translate(0,-80)"><g class="snuff" style="--d:7.6s"><g class="flick"><use href="#flame" fill="#ffb52e" transform="scale(1.4)"/></g></g></g></g></g>
+ <g transform="translate(600,395)"><g class="fx" style="--fy:-500px;--d:3.6s"><use href="#candeeiro" transform="scale(2)"/><g transform="translate(0,-68)"><g class="snuff" style="--d:9s"><g class="flick"><use href="#flame" fill="#ffb52e" transform="scale(1.5)"/></g></g></g></g></g>
+ <g fill="#bcb8e0" class="t-small" font-size="17"><text x="200" y="428" class="fx" style="--fy:80px;--d:1.4s">LAMPIÃO</text><text x="400" y="428" class="fx" style="--fy:80px;--d:2.8s">LAMPARINA</text><text x="600" y="428" class="fx" style="--fy:80px;--d:4.2s">CANDEEIRO</text></g>
+ <g class="t-title" font-size="110" style="fill:#ff4d5e;stroke:#400;stroke-width:6px"><text x="200" y="250" class="fx" style="--fs:3;--d:6.9s;--ed:2.6s;--o0:0">✗</text><text x="400" y="250" class="fx" style="--fs:3;--d:8.4s;--ed:2.6s;--o0:0">✗</text><text x="600" y="250" class="fx" style="--fs:3;--d:9.8s;--ed:2.6s;--o0:0">✗</text></g>
+ <g transform="translate(400,120)"><g class="fx" style="--fs:0;--d:11.4s;--ed:3.4s"><g class="spin" style="--bt:6s"><use href="#star" fill="#ffe27a" transform="scale(3.2)"/></g></g></g>
+</g>
+
+<!-- ======================= CENA 5 · dinheiro curto ======================= -->
+<g class="scene" id="s5" style="--sd:18s">
+ <rect class="bg" width="800" height="450" fill="url(#gMoney)"/>
+ <rect y="385" width="800" height="70" fill="#c9a24a"/>
+ <!-- cobra -->
+ <g transform="translate(190,385)"><g class="fx" style="--fx:-520px;--d:.5s"><g class="wig" style="--bt:1s"><path d="M-110 -8 q22 -34 44 0 t44 0 t44 0 t44 0" stroke="#3aa655" stroke-width="18" fill="none" stroke-linecap="round"/>
+   <circle cx="110" cy="-12" r="19" fill="#3aa655"/><circle cx="116" cy="-18" r="5" fill="#fff"/><circle cx="117" cy="-18" r="2" fill="#111"/><path d="M128 -8 l16 4 m-16 -4 l14 8" stroke="#d33" stroke-width="2"/>
+   <g stroke="#222" stroke-width="4" stroke-linecap="round"><path d="M-30 4 v7"/><path d="M-18 4 v7"/></g></g></g></g>
+ <g class="fx" style="--fs:0;--d:2.5s;--ed:8s"><g transform="translate(150,290)"><g class="wig"><path d="M0 0 L-40 -50 M0 0 L10 -40" stroke="none"/></g></g></g>
+ <g transform="translate(160,330)"><g class="fx" style="--fs:0;--d:2.5s;--ed:8s"><rect x="-60" y="-24" width="132" height="34" rx="14" fill="#fff" stroke="#333" stroke-width="3"/><path d="M-20 10 l-6 12 l18 -12z" fill="#fff" stroke="#333" stroke-width="3"/><text x="6" y="0" class="t-small" font-size="17" fill="#222">perna de cobra!</text></g></g>
+ <!-- malandro -->
+ <g transform="translate(570,392)"><g class="fx" style="--fx:500px;--d:3s"><g class="bob" style="--bt:.8s;--by:-3px"><use href="#man" style="--c:#555;--h:#111"/>
+   <rect x="-12" y="-107" width="24" height="7" rx="3" fill="#111"/><path d="M-16 -112 H16 V-118 Q0 -126 -16 -118Z" fill="#c0392b"/>
+   <path d="M-14 -54 h12 v16 q-6 6 -12 0z" fill="#fff" stroke="#bbb"/></g></g></g>
+ <g transform="translate(556,342)"><g class="flyaway" style="--d:4s"><use href="#bill" transform="scale(.8)"/></g></g>
+ <g transform="translate(556,342)"><g class="flyaway" style="--d:4.45s"><use href="#bill" transform="scale(.8)"/></g></g>
+ <g transform="translate(556,342)"><g class="flyaway" style="--d:4.9s"><use href="#bill" transform="scale(.8)"/></g></g>
+ <g transform="translate(556,342)"><g class="flyaway" style="--d:5.35s"><use href="#bill" transform="scale(.8)"/></g></g>
+ <text x="570" y="250" class="t-title fx" font-size="52" style="--fs:0;--fr:-20deg;--d:8s;--ed:6s;fill:#ff4d5e">FALTA!</text>
+ <!-- barras -->
+ <g transform="translate(110,100)"><g class="fx" style="--fx:-800px;--d:11.5s;--ed:5.5s">
+   <rect x="-20" y="-30" width="440" height="136" rx="16" fill="#fff" stroke="#333" stroke-width="3"/>
+   <text x="0" y="0" class="t-small" font-size="15" fill="#222" style="text-anchor:start">DINHEIRO</text><rect x="130" y="-15" width="40" height="16" rx="4" fill="#2e9e4f"/>
+   <text x="0" y="40" class="t-small" font-size="15" fill="#222" style="text-anchor:start">PERNA DE COBRA</text><rect x="130" y="25" width="64" height="16" rx="4" fill="#3aa655"/>
+   <text x="0" y="86" class="t-small" font-size="16" fill="#c0392b" style="text-anchor:start">…e o dinheiro ainda é mais curto!</text></g></g>
+</g>
+
+<!-- ======================= CENA 6 · bondade, ódio e spray ======================= -->
+<g class="scene" id="s6" style="--sd:17s">
+ <rect class="bg" width="800" height="450" fill="url(#gCity)"/>
+ <g><rect x="20" y="150" width="120" height="240" fill="#1d1233"/><rect x="20" y="150" width="120" height="240" fill="url(#win)"/><rect x="150" y="200" width="90" height="190" fill="#25193d"/><rect x="150" y="200" width="90" height="190" fill="url(#win)"/>
+   <rect x="250" y="120" width="110" height="270" fill="#1d1233"/><rect x="250" y="120" width="110" height="270" fill="url(#win)"/></g>
+ <rect x="380" y="110" width="400" height="280" fill="#6b4a4a"/><path d="M380 150H780M380 190H780M380 230H780M380 270H780M380 310H780M380 350H780" stroke="#553636" stroke-width="3"/>
+ <rect y="388" width="800" height="62" fill="#3a2a44"/>
+ <!-- brigando -->
+ <g transform="translate(130,392)"><g class="fx" style="--fx:-400px;--d:.3s;--ed:6.5s"><g class="bob" style="--bt:.2s"><use href="#man" style="--c:#b33a3a"/><path d="M-11 -112 L-3 -106 M11 -112 L3 -106" stroke="#111" stroke-width="3"/></g></g></g>
+ <g transform="translate(260,392)"><g class="fx" style="--fx:-480px;--d:.6s;--ed:6.2s"><g class="bob" style="--bt:.23s"><use href="#man" style="--c:#6b3ab3" transform="scale(-1,1)"/><path d="M-11 -112 L-3 -106 M11 -112 L3 -106" stroke="#111" stroke-width="3"/></g></g></g>
+ <g transform="translate(195,270)"><g class="fx" style="--fs:0;--d:1.2s;--ed:5.5s"><g class="pulse" style="--bt:.25s"><ellipse rx="50" ry="26" fill="#fff"/><text y="7" class="t-small" font-size="20" fill="#c0392b">@#$%!</text></g></g></g>
+ <path class="fx" style="--fs:0;--d:1.8s;--ed:4.8s" d="M190 200 l-14 24 h14 l-8 26 l22 -34 h-14 l10 -16z" fill="#ffd34d"/>
+ <!-- grafiteiro -->
+ <g transform="translate(560,392)"><g class="fx" style="--fx:520px;--d:7s"><g class="bob" style="--bt:.5s"><use href="#man" style="--c:#2a2a2a;--h:#2a2a2a"/>
+   <path d="M-20 -108 Q0 -140 20 -108 Q16 -92 0 -90 Q-16 -92 -20 -108Z" fill="#2a2a2a" opacity=".92"/><circle cx="-6" cy="-102" r="2" fill="#fff"/><circle cx="6" cy="-102" r="2" fill="#fff"/>
+   <g transform="translate(-32,-72)"><g class="wig" style="--bt:.2s"><use href="#spray"/></g></g></g></g></g>
+ <g class="t-title" font-size="86">
+  <text x="440" y="250" class="stay" style="--fs:0;--d:9s;--ed:.6s;fill:#ff5e8a">J</text><text x="505" y="250" class="stay" style="--fs:0;--d:9.7s;--ed:.6s;fill:#ffd34d">E</text><text x="572" y="250" class="stay" style="--fs:0;--d:10.4s;--ed:.6s;fill:#6be0a3">S</text>
+  <text x="640" y="250" class="stay" style="--fs:0;--d:11.1s;--ed:.6s;fill:#6bb6ff">U</text><text x="708" y="250" class="stay" style="--fs:0;--d:11.8s;--ed:.6s;fill:#c58bff">S</text></g>
+ <g fill="#ffd34d" opacity=".9"><circle class="fall" style="--d:9s;--cd:.5s;--dy:40px" cx="440" cy="270" r="4"/><circle class="fall" style="--d:11s;--cd:.5s;--dy:40px" cx="640" cy="270" r="4"/></g>
+ <!-- gente feliz -->
+ <g transform="translate(150,392)"><g class="fx" style="--fx:-450px;--d:12.6s"><g class="bob" style="--bt:.5s"><use href="#man" style="--c:#2f9a4a"/></g></g></g>
+ <g transform="translate(250,392)"><g class="fx" style="--fx:-520px;--d:13s"><g class="bob" style="--bt:.6s"><use href="#woman" style="--c:#f09a2e"/></g></g></g>
+ <g transform="translate(150,270)"><g class="fx" style="--fs:0;--d:14s"><g class="pulse"><use href="#heart" fill="#ff2e5e" transform="scale(.45)"/></g></g></g>
+ <g transform="translate(250,270)"><g class="fx" style="--fs:0;--d:14.3s"><g class="pulse"><use href="#heart" fill="#ff2e5e" transform="scale(.45)"/></g></g></g>
+</g>
+
+<!-- ======================= CENA 7 · o único caminho ======================= -->
+<g class="scene" id="s7" style="--sd:17s">
+ <rect class="bg" width="800" height="450" fill="url(#gSky)"/>
+ <g fill="#fff"><g transform="translate(0,70)"><g class="cross" style="--cd:24s;--d:-6s"><use href="#cloud"/></g></g><g transform="translate(0,150)" opacity=".8"><g class="cross" style="--cd:30s;--d:-20s"><use href="#cloud" transform="scale(.7)"/></g></g></g>
+ <path d="M0 410 Q200 350 400 400 T800 390 V450 H0Z" fill="#4fae56"/>
+ <path d="M300 450 C460 380 260 300 400 230 S520 160 560 120" stroke="#f1d49a" stroke-width="46" fill="none" stroke-linecap="round"/>
+ <path d="M300 450 C460 380 260 300 400 230 S520 160 560 120" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="14 16"/>
+ <!-- portão -->
+ <g transform="translate(580,110)"><g class="fx" style="--fy:-300px;--d:.4s"><circle r="90" fill="url(#gGlow)"/><path d="M-40 40 V-10 Q-40 -50 0 -50 Q40 -50 40 -10 V40Z" fill="#fff" stroke="#e5c86a" stroke-width="4"/><path d="M0 -50 V40" stroke="#e5c86a" stroke-width="3"/>
+   <g fill="#ffd34d"><g class="pulse" style="--bt:.7s"><use href="#star" transform="translate(-60,-30) scale(.8)"/></g><g class="pulse" style="--bt:.9s"><use href="#star" transform="translate(62,-24) scale(.7)"/></g><g class="pulse" style="--bt:.6s"><use href="#star" transform="translate(0,-72) scale(.8)"/></g></g></g></g>
+ <!-- placa -->
+ <g transform="translate(150,400)"><g class="fx" style="--fy:-520px;--d:1s"><rect x="-5" y="-110" width="10" height="110" fill="#7a4a1c"/><path d="M-60 -150 H50 L82 -128 L50 -106 H-60Z" fill="#fff" stroke="#7a4a1c" stroke-width="4"/><text x="-4" y="-120" class="t-small" font-size="24" fill="#1e63b5">CÉU</text></g></g>
+ <g transform="translate(250,420)"><g class="fx" style="--fx:-480px;--d:1.6s"><g class="bob" style="--bt:1.2s;--by:-4px"><use href="#jesus"/></g></g></g>
+ <g transform="translate(300,450)"><g class="climb" style="--cd:13s;--d:2.5s"><g class="bob" style="--bt:.35s;--by:-6px"><use href="#man" style="--c:#2d7dd2"/></g></g></g>
+ <g fill="#ffd34d" font-size="26" font-family="serif" stroke="#a66" stroke-width=".6"><text class="rise" x="250" y="320" style="--d:3s;--cd:3.4s">♪</text><text class="rise" x="270" y="330" style="--d:5s;--cd:3.2s;--dx:-30px">♫</text><text class="rise" x="240" y="320" style="--d:8s;--cd:3.5s">♪</text><text class="rise" x="265" y="330" style="--d:11s;--cd:3.1s;--dx:-20px">♫</text></g>
+</g>
+
+<!-- ======================= CENA 8 · atalho = beleléu ======================= -->
+<g class="scene" id="s8" style="--sd:32s">
+ <rect class="bg" width="800" height="450" fill="url(#gSky)"/>
+ <g fill="#fff"><g transform="translate(0,70)"><g class="cross" style="--cd:26s;--d:-6s"><use href="#cloud"/></g></g><g transform="translate(0,130)" opacity=".8"><g class="cross" style="--cd:32s;--d:-22s"><use href="#cloud" transform="scale(.7)"/></g></g></g>
+ <path d="M-20 380 C160 370 300 300 420 240 S640 150 760 90" stroke="#f1d49a" stroke-width="36" fill="none" stroke-linecap="round"/>
+ <path d="M-20 380 C160 370 300 300 420 240 S640 150 760 90" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="12 14"/>
+ <rect y="382" width="800" height="70" fill="#8a5a2b"/><path d="M0 382H800" stroke="#5a3a18" stroke-width="4"/>
+ <g transform="translate(740,100)"><circle r="70" fill="url(#gGlow)"/><g fill="#ffd34d"><g class="pulse" style="--bt:.7s"><use href="#star" transform="scale(1.4)"/></g></g></g>
+ <!-- buraco e placa -->
+ <ellipse cx="690" cy="400" rx="44" ry="13" fill="#140a05"/>
+ <g transform="translate(560,400)"><rect x="-4" y="-60" width="8" height="60" fill="#7a4a1c"/><path d="M-50 -90 H34 L58 -74 L34 -58 H-50Z" fill="#ffe27a" stroke="#7a4a1c" stroke-width="3"/><text x="-8" y="-69" class="t-small" font-size="15" fill="#7a2e0e">ATALHO</text></g>
+ <g transform="translate(690,400)"><g class="trap" style="--d:1s"><g class="bob" style="--bt:.3s"><use href="#man" style="--c:#d64545"/></g></g></g>
+ <g transform="translate(690,400)"><g class="trap" style="--d:10s"><g class="bob" style="--bt:.3s"><use href="#man" style="--c:#9b59d0"/></g></g></g>
+ <g transform="translate(690,400)"><g class="trap" style="--d:19s"><g class="bob" style="--bt:.3s"><use href="#woman" style="--c:#f09a2e"/></g></g></g>
+ <g class="t-title" font-size="40" style="fill:#ffd34d">
+  <text x="690" y="350" class="fx" style="--fs:0;--d:6.2s;--ed:2.4s;--fr:-10deg">BELELÉU!</text><text x="690" y="350" class="fx" style="--fs:0;--d:15.2s;--ed:2.4s;--fr:10deg">BELELÉU!</text><text x="690" y="350" class="fx" style="--fs:0;--d:24.2s;--ed:2.4s;--fr:-10deg">BELELÉU!</text></g>
+ <g fill="#ffd34d"><g transform="translate(690,340)"><g class="fx" style="--fs:0;--d:6.2s;--ed:2s"><g class="spin" style="--bt:1s"><use href="#star" transform="translate(-50,-10)"/><use href="#star" transform="translate(50,10)"/></g></g></g></g>
+ <!-- peregrinos no caminho -->
+ <g transform="translate(-20,380)"><g class="climb2" style="--cd:14s;--d:3s"><g class="bob" style="--bt:.35s;--by:-6px"><use href="#man" style="--c:#2d7dd2"/></g></g></g>
+ <g transform="translate(-20,380)"><g class="climb2" style="--cd:14s;--d:13s"><g class="bob" style="--bt:.35s;--by:-6px"><use href="#woman" style="--c:#2fb39a"/></g></g></g>
+ <g transform="translate(-20,380)"><g class="climb2" style="--cd:8s;--d:23s"><g class="bob" style="--bt:.35s;--by:-6px"><use href="#man" style="--c:#e0a82e"/></g></g></g>
+ <g transform="translate(120,442)"><g class="fx" style="--fx:-300px;--d:.5s"><g class="bob" style="--bt:1.2s;--by:-4px"><use href="#jesus" transform="scale(.85)"/></g></g></g>
+</g>
+
+<!-- ======================= CENA 9 · ruas do Brasil ======================= -->
+<g class="scene" id="s9" style="--sd:36s">
+ <rect class="bg" width="800" height="450" fill="url(#gBr)"/>
+ <g transform="translate(0,300)"><g class="cross" style="--cd:80s;--d:-50s"><path d="M0 0 Q10 -150 80 -150 Q140 -150 150 0Z" fill="#6aa86a"/><path d="M180 0 Q190 -100 240 -100 Q290 -100 300 0Z" fill="#7bb97b"/><path d="M60 -130 L110 -130 L95 -110Z" fill="#c9c9c9"/></g></g>
+ <g fill="#fff" opacity=".9"><g transform="translate(0,70)"><g class="cross" style="--cd:40s;--d:-10s"><use href="#cloud"/></g></g><g transform="translate(0,120)"><g class="cross" style="--cd:50s;--d:-35s"><use href="#cloud" transform="scale(.8)"/></g></g></g>
+ <g transform="translate(0,385)">
+  <g class="cross" style="--cd:15s;--d:-2s"><use href="#building" style="color:#fff" transform="scale(1,1)"/></g>
+  <g class="cross" style="--cd:15s;--d:-6s"><use href="#building" transform="translate(0,0) scale(.8,.7)"/></g>
+  <g class="cross" style="--cd:15s;--d:-9.5s"><use href="#building" transform="scale(1.1,.85)"/></g>
+  <g class="cross" style="--cd:15s;--d:-12.5s"><use href="#building" transform="scale(.9,1.1)"/></g>
+ </g>
+ <g transform="translate(0,395)"><g class="cross" style="--cd:11s;--d:-1s"><use href="#palm"/></g><g class="cross" style="--cd:11s;--d:-5s"><use href="#palm" transform="scale(1.2)"/></g><g class="cross" style="--cd:11s;--d:-8.5s"><use href="#palm" transform="scale(.9)"/></g></g>
+ <rect y="392" width="800" height="60" fill="#5a5f6e"/><rect y="388" width="800" height="8" fill="#c9c2b0"/>
+ <g transform="translate(0,425)"><g class="cross" style="--cd:5s;--d:0s"><rect width="60" height="6" rx="3" fill="#fff"/></g><g class="cross" style="--cd:5s;--d:-1.7s"><rect width="60" height="6" rx="3" fill="#fff"/></g><g class="cross" style="--cd:5s;--d:-3.4s"><rect width="60" height="6" rx="3" fill="#fff"/></g></g>
+ <!-- bandeirinhas -->
+ <path d="M0 14 Q400 70 800 14" stroke="#555" fill="none" stroke-width="2"/>
+ <g><g class="wig" style="--bt:1.1s"><path d="M60 26 l16 0 l-8 22z" fill="#169b4e"/></g><g class="wig" style="--bt:1.3s"><path d="M130 36 l16 0 l-8 22z" fill="#f6c915"/></g><g class="wig" style="--bt:1s"><path d="M200 44 l16 0 l-8 22z" fill="#169b4e"/></g><g class="wig" style="--bt:1.2s"><path d="M270 50 l16 0 l-8 22z" fill="#f6c915"/></g><g class="wig" style="--bt:.9s"><path d="M340 54 l16 0 l-8 22z" fill="#1e63b5"/></g><g class="wig" style="--bt:1.1s"><path d="M410 56 l16 0 l-8 22z" fill="#169b4e"/></g><g class="wig" style="--bt:1.25s"><path d="M480 54 l16 0 l-8 22z" fill="#f6c915"/></g><g class="wig" style="--bt:1s"><path d="M550 50 l16 0 l-8 22z" fill="#169b4e"/></g><g class="wig" style="--bt:1.15s"><path d="M620 44 l16 0 l-8 22z" fill="#f6c915"/></g><g class="wig" style="--bt:.95s"><path d="M690 36 l16 0 l-8 22z" fill="#1e63b5"/></g><g class="wig" style="--bt:1.2s"><path d="M750 26 l16 0 l-8 22z" fill="#169b4e"/></g></g>
+ <!-- passantes -->
+ <g transform="translate(0,420)"><g class="cross" style="--cd:7s;--d:-1s"><use href="#bus"/></g></g>
+ <g transform="translate(0,418)"><g class="cross" style="--cd:10s;--d:-4s"><g class="bob" style="--bt:.3s"><use href="#man" style="--c:#e0559b" transform="scale(.5)"/></g></g></g>
+ <g transform="translate(0,418)"><g class="cross" style="--cd:12s;--d:-9s"><g class="bob" style="--bt:.28s"><use href="#woman" style="--c:#6b3ab3" transform="scale(.55)"/></g></g></g>
+ <g transform="translate(0,432)"><g class="cross" style="--cd:6s;--d:-2s"><g class="bob" style="--bt:.35s;--by:-30px"><use href="#ball"/></g></g></g>
+ <!-- herói + Jesus caminhando -->
+ <g transform="translate(360,418)"><g class="bob" style="--bt:.38s;--by:-6px"><use href="#man" style="--c:#e0a82e"/></g></g>
+ <g transform="translate(445,418)"><g class="bob" style="--bt:.38s;--bd:.1s;--by:-5px"><use href="#jesus"/></g></g>
+ <g transform="translate(360,270)"><g class="pulse"><use href="#heart" fill="#ff2e5e" transform="scale(.3)"/></g></g>
+ <text x="400" y="132" class="t-title fx" font-size="44" style="--fy:-300px;--d:1s;--ed:10s">perambulando…</text>
+</g>
+
+<!-- ======================= CENA 10 · a felicidade de mentira ======================= -->
+<g class="scene" id="s10" style="--sd:26s">
+ <rect class="bg" width="800" height="450" fill="url(#gDusk)"/>
+ <rect y="390" width="800" height="60" fill="#4a3558"/>
+ <!-- Jesus + raios -->
+ <g transform="translate(180,300)"><g class="fx" style="--fs:0;--d:13.4s"><g class="spin" style="--bt:14s"><circle r="130" fill="none" stroke="#ffe27a" stroke-width="40" stroke-dasharray="10 22" opacity=".55"/></g></g></g>
+ <g transform="translate(180,400)"><g class="fx" style="--fx:-420px;--d:13.4s"><g class="bob" style="--bt:1.2s;--by:-4px"><use href="#jesus"/></g></g></g>
+ <!-- homem triste -->
+ <g transform="translate(420,400)"><g class="fx" style="--fy:500px;--d:.4s"><g class="bob" style="--bt:1.1s;--by:-2px"><use href="#man" style="--c:#6b7a99"/>
+   <g transform="translate(0,-92)"><rect x="-8" y="-6" width="16" height="9" fill="#f1c392"/><path d="M-5 2 Q0 -3 5 2" stroke="#222" fill="none" stroke-width="2" stroke-linecap="round"/>
+     <g class="fx" style="--fs:0;--d:16.5s"><rect x="-8" y="-6" width="16" height="9" fill="#f1c392"/><path d="M-6 -3 Q0 6 6 -3" stroke="#222" fill="none" stroke-width="2.4" stroke-linecap="round"/></g></g>
+   <g transform="translate(-6,-96)"><circle class="fall" style="--d:3s;--cd:1s;--dy:40px" r="2.6" fill="#6bb6ff"/></g><g transform="translate(7,-96)"><circle class="fall" style="--d:3.4s;--cd:1s;--dy:40px" r="2.6" fill="#6bb6ff"/></g></g></g></g>
+ <!-- máscara -->
+ <g transform="translate(420,300)"><g class="fx" style="--fs:0;--d:1.5s;--ed:12s;--ty:-420px;--ts:.4;--tr:40deg"><g class="wig" style="--bt:.9s"><path d="M0 -4 V100" stroke="#7a4a1c" stroke-width="5"/><circle r="40" fill="#ffd34d" stroke="#d9a200" stroke-width="3"/><circle cx="-13" cy="-8" r="5" fill="#222"/><circle cx="13" cy="-8" r="5" fill="#222"/><path d="M-20 10 Q0 32 20 10" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <path class="draw" style="--len:120;--d:7s" d="M5 -40 L-4 -22 L8 -8 L-6 8 L6 24 L-2 40" stroke="#5a1f00" stroke-width="3.5" fill="none"/></g></g></g>
+ <!-- balões -->
+ <g transform="translate(120,300)"><g class="fx" style="--fy:400px;--d:2s;--ed:7.4s;--ts:1.8;--o1:0"><g class="bob" style="--bt:1.3s;--by:-14px"><use href="#balloon"/></g></g></g>
+ <g transform="translate(250,200)"><g class="fx" style="--fy:500px;--d:3s;--ed:7.3s;--ts:1.8;--o1:0"><g class="bob" style="--bt:1.1s;--by:-12px"><use href="#balloon" style="--x:0"/></g></g></g>
+ <g transform="translate(600,260)"><g class="fx" style="--fy:450px;--d:4s;--ed:7.2s;--ts:1.8;--o1:0"><g class="bob" style="--bt:1.4s;--by:-14px"><use href="#balloon"/></g></g></g>
+ <g transform="translate(700,170)"><g class="fx" style="--fy:550px;--d:5s;--ed:7.1s;--ts:1.8;--o1:0"><g class="bob" style="--bt:1.2s;--by:-12px"><use href="#balloon"/></g></g></g>
+ <g transform="translate(540,110)"><g class="fx" style="--fy:600px;--d:6s;--ed:7s;--ts:1.8;--o1:0"><g class="bob" style="--bt:1s;--by:-12px"><use href="#balloon"/></g></g></g>
+ <g class="t-title" font-size="34" style="fill:#ff5e8a;stroke-width:5px">
+  <text x="120" y="290" class="fx" style="--fs:0;--d:9.3s;--ed:1.5s;--o1:0">POP!</text><text x="250" y="190" class="fx" style="--fs:0;--d:10.3s;--ed:1.4s;--o1:0">POP!</text><text x="600" y="250" class="fx" style="--fs:0;--d:11.2s;--ed:1.4s;--o1:0">POP!</text><text x="700" y="160" class="fx" style="--fs:0;--d:12.1s;--ed:1.4s;--o1:0">POP!</text><text x="540" y="100" class="fx" style="--fs:0;--d:13s;--ed:1.4s;--o1:0">POP!</text></g>
+ <!-- coração verdadeiro -->
+ <g transform="translate(420,200)"><g class="fx" style="--fs:0;--d:16s"><g class="pulse"><use href="#heart" fill="#ff2e5e" transform="scale(1.1)"/></g></g></g>
+ <g fill="#ff2e5e"><g transform="translate(300,330)"><g class="rise" style="--d:17s;--cd:3s;--dx:-20px"><use href="#heart" transform="scale(.25)"/></g></g><g transform="translate(520,330)"><g class="rise" style="--d:18s;--cd:3.2s"><use href="#heart" transform="scale(.3)"/></g></g><g transform="translate(360,300)"><g class="rise" style="--d:19.2s;--cd:3s;--dx:-30px"><use href="#heart" transform="scale(.22)"/></g></g><g transform="translate(480,300)"><g class="rise" style="--d:20s;--cd:3.4s"><use href="#heart" transform="scale(.28)"/></g></g></g>
+</g>
+
+<!-- ======================= CENA 11 · coral ======================= -->
+<g class="scene" id="s11" style="--sd:19s">
+ <rect class="bg" width="800" height="450" fill="url(#gStage)"/>
+ <g opacity=".22" fill="#fff6b0"><path d="M150 0 L60 450 H260Z"/><path d="M650 0 L540 450 H760Z"/><path d="M400 0 L320 450 H480Z"/></g>
+ <rect y="400" width="800" height="50" fill="#4a2a14"/>
+ <rect x="90" y="328" width="620" height="22" fill="#6b3f1d"/><rect x="150" y="352" width="500" height="22" fill="#7d4a22"/>
+ <g id="choirBack"></g><g id="choirMid"></g>
+ <g id="choirFront"></g>
+ <g id="confetti"></g>
+ <g fill="#ffd34d" font-size="30" font-family="serif" stroke="#7a2e0e" stroke-width=".8"><text class="rise" x="200" y="300" style="--d:.5s;--cd:3s">♪</text><text class="rise" x="360" y="300" style="--d:1.4s;--cd:3.3s;--dx:-30px">♫</text><text class="rise" x="520" y="300" style="--d:2.3s;--cd:3s">♪</text><text class="rise" x="640" y="300" style="--d:3.1s;--cd:3.4s;--dx:-20px">♫</text><text class="rise" x="300" y="300" style="--d:5s;--cd:3s">♪</text><text class="rise" x="470" y="300" style="--d:6s;--cd:3.2s">♫</text><text class="rise" x="580" y="300" style="--d:8s;--cd:3s">♪</text><text class="rise" x="260" y="300" style="--d:9.5s;--cd:3.3s">♫</text></g>
+ <!-- cortinas -->
+ <g><rect x="-10" y="-10" width="420" height="470" fill="#8a1021" class="stay" style="--fx:-420px;--fy:0px;--d:13.6s;--ed:2s;animation-timing-function:ease-in-out"/><rect x="390" y="-10" width="420" height="470" fill="#7a0c1c" class="stay" style="--fx:420px;--d:13.6s;--ed:2s;animation-timing-function:ease-in-out"/></g>
+  <text x="400" y="225" font-size="100" class="t-title stay" style="--fs:0;--d:15.6s;--ed:.8s;fill:#ffd34d">ACABOU!</text>
+ <text x="400" y="278" font-size="21" class="t-small stay" style="--fy:60px;--o0:0;--d:16.6s;--ed:.8s" fill="#ffe9c0">Rebanhão · Baião · 35 anos</text>
+</g>
+</svg>
+
+<div class="start" id="start"><h2>BAIÃO</h2><p>Rebanhão · uma leitura em desenho animado</p><div class="go">▶ Começar</div></div>
+</div>
+
+<div class="cap" id="cap"><b id="capT"></b><span id="capD"></span></div>
+
+<div class="ctl">
+ <button id="bPrev" title="Cena anterior">⏮</button>
+ <button id="bBack" title="Voltar 5s">−5s</button>
+ <button id="bPlay" class="big">▶ Play</button>
+ <button id="bFwd" title="Avançar 5s">+5s</button>
+ <button id="bNext" title="Próxima cena">⏭</button>
+ <input type="range" id="seek" min="0" max="260" step="0.1" value="0" aria-label="Linha do tempo">
+ <span class="time" id="tm">0:00 / 4:20</span>
+ <select id="spd" aria-label="Velocidade"><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="0.5">0,5×</option></select>
+ <button id="bBeat" title="Liga uma batida de zabumba e triângulo">🥁 Batida</button>
+</div>
+<div class="chips" id="chips"></div>
+<p class="sub" style="margin-top:14px">Quer ouvir junto? Abra a música no <a href="https://youtu.be/iN2gBPtnsu8" target="_blank" rel="noopener">YouTube</a> e dê play nos dois ao mesmo tempo — as cenas seguem os tempos da canção (a barra de tempo ajuda a sincronizar).</p>
+</div>
+
+<script>
+const scenes=[
+ {t:0,d:23,m:'0:00',title:'Abertura · o baião chega',txt:'O sertão acorda: o sol sobe, a sanfona, a zabumba e o triângulo entram em cena e o título cai do céu.'},
+ {t:23,d:22,m:'0:23',title:'A vida louca',txt:'Correndo atrás de mulher e de avião, sem chegar a lugar nenhum. Até que Jesus entra no deserto — e o coração muda de cor.'},
+ {t:45,d:17,m:'0:45',title:'O magro que dava dó',txt:'Paletó alinhado com uma listra só, bolso vazio, chuva em cima. Jesus chega de novo ao deserto e até as flores brotam.'},
+ {t:62,d:18,m:'1:02',title:'Sem Jesus, o mundão é impossível',txt:'Parece até que todo mundo mora no sertão: canhão falando com canhão, metralhadora… e faculdades que formam Lampiões.'},
+ {t:80,d:15,m:'1:20',title:'Lampião, lamparina e candeeiro',txt:'Cada luz brilha um pouquinho — e uma a uma elas se apagam. Nenhuma dessas luzes salva ninguém.'},
+ {t:95,d:18,m:'1:35',title:'Dinheiro mais curto que perna de cobra',txt:'A cobra de perninha minúscula passa… e o dinheiro, ainda mais curto, voa do bolso do malandro.'},
+ {t:113,d:17,m:'1:53',title:'Falta bondade',txt:'Todo mundo se odiando debaixo do mesmo céu azul. Então alguém chega com um spray e pinta, no muro, o nome que muda a rua.'},
+ {t:130,d:17,m:'2:10',title:'O único caminho',txt:'Uma placa, um caminho de terra que sobe até as nuvens, e um viajante que vai chegando ao portão do céu.'},
+ {t:147,d:32,m:'2:27',title:'Atalho? Beleléu!',txt:'Quem tenta atalhar cai no buraco — beleléu! Quem segue pelo caminho certo vai subindo, passo a passo.'},
+ {t:179,d:36,m:'2:59',title:'Perambulando pelas ruas do Brasil',txt:'Ônibus, palmeiras, bola, bandeirinhas e prédios passam voando; o viajante anda pelo Brasil, agora com Jesus ao lado.'},
+ {t:215,d:26,m:'3:35',title:'O maior pecado: a felicidade de mentira',txt:'Achar que dá pra ser feliz sem Jesus é um balão de sorriso: bonito, até estourar. Cai a máscara, aparece o coração de verdade.'},
+ {t:241,d:19,m:'4:01',title:'O coral e o “acabou”',txt:'O coral entra com tudo, chove confete, as cortinas fecham — e o palco avisa: acabou.'}
+];
+const TOTAL=260;
+const NS='http://www.w3.org/2000/svg';
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e}
+
+// estrelas da cena 4
+(function(){const g=document.getElementById('stars4');for(let i=0;i<46;i++){const c=mk('circle',{cx:(i*137)%800,cy:(i*61)%330,r:(i%3)+1},g);c.style.cssText='--bt:'+(0.6+(i%5)*0.3)+'s;--bd:'+(-i*0.13)+'s';c.setAttribute('class','pulse')}})();
+
+// coral
+(function(){
+ const cols=['#e0554b','#2d7dd2','#2f9a4a','#e0a82e','#9b59d0','#2fb39a','#f09a2e','#e0559b'];
+ function row(id,y,n,x0,dx,sc,off){const g=document.getElementById(id);
+  for(let i=0;i<n;i++){
+   const w=mk('g',{transform:'translate('+(x0+i*dx)+','+y+') scale('+sc+')'},g);
+   const f=mk('g',{class:'fx'},w);f.style.cssText='--fy:-520px;--d:'+(0.3+i*0.25+off)+'s';
+   const b=mk('g',{class:'bob'},f);b.style.cssText='--bt:'+(0.35+(i%4)*0.08)+'s;--bd:'+(-i*0.07)+'s;--by:'+(-6-(i%3)*3)+'px';
+   const u=mk('use',{href:i%3==1?'#woman':'#man'},b);u.style.cssText='--c:'+cols[(i+off*2|0)%cols.length];
+   const m=mk('ellipse',{cx:0,cy:-91,rx:4,ry:4,fill:'#6b1d1d'},b);m.setAttribute('class','pulse');m.style.cssText='--bt:'+(0.3+(i%3)*0.1)+'s';
+  }}
+ row('choirBack',328,8,130,76,.85,.4);row('choirMid',352,7,170,76,.95,.9);row('choirFront',400,6,200,80,1.05,1.4);
+ const cf=document.getElementById('confetti'),cc=['#ffd34d','#ff5e8a','#6bb6ff','#6be0a3','#c58bff','#fff'];
+ for(let i=0;i<46;i++){const r=mk('rect',{x:(i*89)%800,y:-20,width:8,height:12,fill:cc[i%cc.length]},cf);
+  r.setAttribute('class','conf');r.style.cssText='--cd:'+(2.6+(i%5)*.5)+'s;--d:'+(1.5+(i*0.31)%6)+'s;transform-box:fill-box;transform-origin:center'}
+})();
+
+// ----- motor -----
+const els=scenes.map((_,i)=>document.getElementById('s'+i));
+let anims=[],cur=-1,t=0,playing=false,speed=1,last=0;
+const seek=document.getElementById('seek'),tm=document.getElementById('tm'),bPlay=document.getElementById('bPlay');
+const capT=document.getElementById('capT'),capD=document.getElementById('capD'),chips=document.getElementById('chips');
+scenes.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+s.m;b.onclick=()=>{go(s.t+.01);};chips.appendChild(b)});
+function fmt(x){x=Math.floor(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
+function sceneAt(x){let k=0;for(let i=0;i<scenes.length;i++)if(x>=scenes[i].t)k=i;return k}
+function render(){
+ const idx=sceneAt(t);
+ if(idx!==cur){
+  if(cur>=0)els[cur].classList.remove('on');
+  els[idx].classList.add('on');cur=idx;
+  capT.textContent='Cena '+(idx+1)+' · '+scenes[idx].m+' — '+scenes[idx].title;capD.textContent=scenes[idx].txt;
+  [...chips.children].forEach((c,i)=>c.classList.toggle('cur',i===idx));
+ }
+ const local=Math.max(0,t-scenes[idx].t)*1000;
+ anims[idx].forEach(a=>{a.currentTime=local});
+ seek.value=t;tm.textContent=fmt(t)+' / '+fmt(TOTAL);
+}
+function go(x){t=Math.min(Math.max(0,x),TOTAL-0.01);render()}
+function loop(now){
+ if(playing){const dt=Math.min(.1,(now-last)/1000);last=now;t+=dt*speed;if(t>=TOTAL){t=TOTAL-0.01;setPlay(false)}render()}
+ requestAnimationFrame(loop)
+}
+function setPlay(p){playing=p;bPlay.textContent=p?'⏸ Pausar':'▶ Play';last=performance.now();if(p&&beat)startBeat()}
+bPlay.onclick=()=>{if(t>=TOTAL-0.05)go(0);setPlay(!playing)};
+document.getElementById('bBack').onclick=()=>go(t-5);
+document.getElementById('bFwd').onclick=()=>go(t+5);
+document.getElementById('bPrev').onclick=()=>{const i=sceneAt(t);go(t-scenes[i].t>2?scenes[i].t:(scenes[Math.max(0,i-1)].t))};
+document.getElementById('bNext').onclick=()=>{const i=sceneAt(t);if(i<scenes.length-1)go(scenes[i+1].t+.01)};
+seek.oninput=()=>go(parseFloat(seek.value));
+document.getElementById('spd').onchange=e=>{speed=parseFloat(e.target.value)};
+document.getElementById('start').onclick=()=>{document.getElementById('start').classList.add('hide');go(0);setPlay(true)};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();bPlay.click()}else if(e.code==='ArrowRight')go(t+5);else if(e.code==='ArrowLeft')go(t-5)});
+
+// ----- batida de zabumba (opcional) -----
+let beat=false,ac=null,step=0,timer=null;
+function hit(type){
+ if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
+ if(type==='bass'){o.type='sine';o.frequency.setValueAtTime(130,n);o.frequency.exponentialRampToValueAtTime(55,n+.15);g.gain.setValueAtTime(.55,n);g.gain.exponentialRampToValueAtTime(.001,n+.22);o.start(n);o.stop(n+.25)}
+ else if(type==='stick'){o.type='triangle';o.frequency.setValueAtTime(420,n);g.gain.setValueAtTime(.18,n);g.gain.exponentialRampToValueAtTime(.001,n+.07);o.start(n);o.stop(n+.09)}
+ else{o.type='triangle';o.frequency.setValueAtTime(3600,n);g.gain.setValueAtTime(.05,n);g.gain.exponentialRampToValueAtTime(.001,n+.12);o.start(n);o.stop(n+.14)}
+}
+const pat=['bass','tri','tri','bass','bass','tri','stick','tri'];
+function startBeat(){clearInterval(timer);timer=setInterval(()=>{if(!playing||!beat)return;hit(pat[step%8]);if(step%8===3||step%8===6)hit('tri');step++},145*1/speed)}
+document.getElementById('bBeat').onclick=function(){
+ beat=!beat;this.classList.toggle('on',beat);
+ if(beat){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){beat=false;this.classList.remove('on')}if(playing)startBeat()}else clearInterval(timer)};
+
+window.addEventListener('load',()=>{
+ anims=els.map(el=>el.getAnimations({subtree:true}));
+ anims.forEach(l=>l.forEach(a=>a.pause()));
+ render();requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
